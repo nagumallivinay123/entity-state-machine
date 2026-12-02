@@ -1,0 +1,31 @@
+{
+  "machine": "shipment",
+  "states": [
+    {"name": "DRAFT", "initial": true},
+    {"name": "BOOKED"},
+    {"name": "PICKED_UP"},
+    {"name": "IN_TRANSIT"},
+    {"name": "AT_PORT"},
+    {"name": "CUSTOMS_HOLD"},
+    {"name": "CUSTOMS_CLEARED"},
+    {"name": "OUT_FOR_DELIVERY"},
+    {"name": "EXCEPTION"},
+    {"name": "DELIVERED", "terminal": true},
+    {"name": "CANCELLED", "terminal": true}
+  ],
+  "transitions": [
+    {"from": "DRAFT",            "event": "book",           "to": "BOOKED",          "guard": "hasRoute"},
+    {"from": "DRAFT",            "event": "cancel",         "to": "CANCELLED"},
+    {"from": "BOOKED",           "event": "cancel",         "to": "CANCELLED"},
+    {"from": "BOOKED",           "event": "pick_up",        "to": "PICKED_UP"},
+    {"from": "PICKED_UP",        "event": "depart",         "to": "IN_TRANSIT"},
+    {"from": "IN_TRANSIT",       "event": "arrive_port",    "to": "AT_PORT"},
+    {"from": "AT_PORT",          "event": "hold",           "to": "CUSTOMS_HOLD"},
+    {"from": "AT_PORT",          "event": "clear",          "to": "CUSTOMS_CLEARED", "guard": "customsDocumentsComplete"},
+    {"from": "CUSTOMS_HOLD",     "event": "clear",          "to": "CUSTOMS_CLEARED", "guard": "customsDocumentsComplete"},
+    {"from": "CUSTOMS_CLEARED",  "event": "dispatch",       "to": "OUT_FOR_DELIVERY"},
+    {"from": "OUT_FOR_DELIVERY", "event": "deliver",        "to": "DELIVERED"},
+    {"from": "*",                "event": "flag_exception", "to": "EXCEPTION"},
+    {"from": "EXCEPTION",        "event": "resolve",        "to": "$previous"}
+  ]
+}
